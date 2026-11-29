@@ -3,46 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Launch Radar v3 — pre-token protocols ranked by fitted implied value</title>
+<title>Token Launch Radar — which pre-token protocol is worth farming next</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="pulse" aria-hidden="true"></span><div><h1>TOKEN LAUNCH RADAR</h1><p class="tag">Implied value = TVL × fitted multiple × token odds. Each coefficient is fitted on this snapshot and tested held-out.</p></div></div>
-  <div class="stats" id="stats"></div>
-</header>
 <main>
+  <header class="top">
+    <div>
+      <h1><span class="dot" aria-hidden="true"></span> TOKEN LAUNCH RADAR</h1>
+      <p class="method">Implied value = launch value × launch odds. Both are fitted on this snapshot and tested held-out: the value curve on 88 traded tokens, the odds on 383 stand-alone peers. A term is kept only when it lowers the held-out miss in both leave-one-out and walk-forward. Every number on this page is recomputed in your browser from the same figures.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </header>
   <section class="ledger" id="ledger" aria-label="Accounting: every protocol in exactly one group"></section>
-  <section class="controls" aria-label="Board controls">
-    <label>Search <input id="q" type="search" placeholder="Protocol, chain or category…" autocomplete="off"></label>
-    <label>Category <select id="category"><option value="all">All categories</option></select></label>
-    <label>Chain <select id="chain"><option value="all">All chains</option></select></label>
-    <label>Sort <select id="sort">
-      <option value="implied">Implied value ↓</option>
-      <option value="iflaunches">If it launches ↓</option>
-      <option value="odds">Token odds ↓</option>
-      <option value="nethour">Net / hour ↓</option>
-      <option value="tvl">TVL ↓</option>
-      <option value="name">Name A–Z</option>
-    </select></label>
-    <label class="slider">Deposit plan <input id="depPct" type="range" min="0.005" max="0.05" step="0.005" value="0.02"><span id="depPctVal">0.02% of TVL</span></label>
-    <label class="slider">Drop share <input id="dropShare" type="range" min="3" max="15" step="1" value="7"><span id="dropShareVal">7.0%</span></label>
-    <label class="slider">Horizon <input id="horizon" type="range" min="4" max="26" step="2" value="12"><span id="horizonVal">12 wk</span></label>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="exports"><button id="csvBtn" type="button">CSV</button><button id="jsonBtn" type="button">JSON</button></div>
-  </section>
-  <p class="count" id="count"></p>
+  <section class="controls" aria-label="Board controls"></section>
   <div class="layout">
-    <section class="boardwrap" aria-label="Ranked board">
-      <table id="board">
-        <thead><tr>
-          <th data-sort="implied">#</th><th data-sort="name">Protocol</th><th data-sort="tvl">TVL</th><th>7d</th><th>Age</th>
-          <th data-sort="odds">Odds</th><th data-sort="iflaunches">If it launches</th><th data-sort="implied">Implied · P25–P75</th><th>Verdict</th><th data-sort="nethour">Net / hr</th>
-        </tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <p class="note" id="tabnote"></p>
-    </section>
+    <section class="boardwrap" aria-label="Ranked board"><table class="board" id="board"></table></section>
     <aside class="detail" id="detail" aria-label="Protocol detail"></aside>
   </div>
   <section class="evidence" id="evidence" aria-label="How the model was tested"></section>
