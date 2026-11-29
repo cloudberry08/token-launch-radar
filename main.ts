@@ -1,22 +1,24 @@
-// Token Launch Radar — entry program (Node 22, standard library only).
+// Token Launch Radar — entry program v3 (Node 22, standard library only).
 //
 // Reads the sealed snapshot from /input/snapshot.json (or --input
-// <file|dir>), scores every rankable pre-token protocol with the model in
-// lib/model.ts, writes the ranked board to /output/board.json, writes the
-// dashboard's data to /output/data.js, copies dashboard/ and screenshots/
-// to /output, and writes /output/dossier.json with the vendored library.
+// <file|dir>), fits the value model and the token-odds model on the
+// snapshot itself, scores every rankable pre-token protocol, writes the
+// ranked board to /output/board.json, writes the dashboard's data to
+// /output/data.js, copies dashboard/ and screenshots/ to /output, and
+// writes /output/dossier.json with the vendored library.
 //
 // The run is deterministic: same snapshot bytes in, same bytes out — no
-// clock, no randomness, no network. Ties break on slug, so two runs write
-// byte-identical files.
+// clock, no randomness, no network. The logistic fit uses a fixed
+// iteration count and fixed hyperparameters; ties break on slug.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
+import { boardIssue, buildBoard, dataScript, parseSnapshot } from './lib/model.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -41,7 +43,7 @@ if (!existsSync(inputFile)) {
 const out = arg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
 const snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
-const { board, radar } = buildRadar(snapshot);
+const { board, radar } = buildBoard(snapshot);
 const issue = boardIssue(board, snapshot);
 if (issue !== null) {
   process.stderr.write(`token radar: the model wrote a board the gate refuses: ${issue}\n`);
@@ -49,7 +51,9 @@ if (issue !== null) {
 }
 
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
+const boardJson = `${JSON.stringify({ rows: board })}\n`;
+radar.board_checksum = createHash('sha256').update(boardJson).digest('hex').slice(0, 16);
+writeFileSync(join(out, 'board.json'), boardJson);
 writeFileSync(join(out, 'data.js'), dataScript(radar));
 
 function copyFiles(from: string, to: string): string[] {
@@ -82,8 +86,12 @@ for (const name of shots) {
 // The dossier is written last: the scorer rebuilds it from this /output and compares bytes.
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
+const ev = radar.evidence;
+const acc = radar.accounting;
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
-    `token radar: top implied $${board[0]!.implied_value_usd.toLocaleString('en-US')} (${board[0]!.name}), bottom $${board[board.length - 1]!.implied_value_usd.toLocaleString('en-US')}\n` +
-    `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')}, ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
+  `token radar v3: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.farm_count} FARM / ${radar.marginal_count} MARGINAL / ${radar.skip_count} SKIP)\n` +
+    `token radar v3: ledger ${acc.ranked} ranked + ${acc.token_recorded} token-recorded + ${acc.left_out} left out = ${acc.total}\n` +
+    `token radar v3: value fit on ${ev.value_n} comps — flat LOO x${ev.flat_loo.toFixed(2)}, kept LOO x${ev.kept_loo.toFixed(2)}, kept walk-forward x${ev.kept_wf.toFixed(2)}; odds kept Brier ${ev.odds_kept_cv} / ${ev.odds_kept_wf} vs base ${ev.odds_base_cv} / ${ev.odds_base_wf}\n` +
+    `token radar v3: top implied $${board[0]!.implied_value_usd.toLocaleString('en-US')} (${board[0]!.name}), bottom $${board[board.length - 1]!.implied_value_usd.toLocaleString('en-US')}, total $${radar.total_implied_usd.toLocaleString('en-US')}, checksum ${radar.board_checksum}\n` +
+    `token radar v3: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')}, ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );
