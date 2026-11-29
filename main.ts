@@ -14,9 +14,8 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ? resolve(process.env.MAKEFUN_OUTPUT_DIR) : resolve(process.cwd(), 'out');
 const args = process.argv.slice(2);
-let inputArg = '';
+let inputArg = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 for (let i = 0; i < args.length; i++) if (args[i] === '--input') inputArg = args[i + 1] ?? '';
-if (!inputArg) { console.error('usage: node main.ts --input <snapshot.json|directory>'); process.exit(1); }
 const inputPath = resolve(inputArg);
 const isDir = existsSync(inputPath) && statSync(inputPath).isDirectory();
 const snapPath = isDir ? join(inputPath, 'snapshot.json') : inputPath;
