@@ -1,30 +1,25 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Launch Radar — which pre-token protocol is worth farming next</title>
-<link rel="stylesheet" href="app.css">
-</head>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Token Launch Radar — which pre-token protocol is worth farming</title>
+<link rel="stylesheet" href="app.css"></head>
 <body>
-<main>
-  <header class="top">
-    <div>
-      <h1><span class="dot" aria-hidden="true"></span> TOKEN LAUNCH RADAR</h1>
-      <p class="method">Implied value = launch value × launch odds. Both are fitted on this snapshot and tested held-out: the value curve on 88 traded tokens, the odds on 383 stand-alone peers. A term is kept only when it lowers the held-out miss in both leave-one-out and walk-forward. Every number on this page is recomputed in your browser from the same figures.</p>
-    </div>
-    <div class="kpis" id="kpis"></div>
-  </header>
-  <section class="ledger" id="ledger" aria-label="Accounting: every protocol in exactly one group"></section>
-  <section class="controls" aria-label="Board controls"></section>
-  <div class="layout">
-    <section class="boardwrap" aria-label="Ranked board"><table class="board" id="board"></table></section>
-    <aside class="detail" id="detail" aria-label="Protocol detail"></aside>
-  </div>
-  <section class="evidence" id="evidence" aria-label="How the model was tested"></section>
-  <footer class="foot" id="foot"></footer>
+<header class="top">
+<div class="wrap">
+<div class="brand"><span class="dot"></span><div><h1>Token Launch Radar</h1><p id="sub">Which pre-token protocol is worth farming — and what to do about it</p></div></div>
+<div class="meta" id="meta"></div>
+</div>
+<div class="def wrap">Implied value = <b>if-it-launches value</b> × <b>token odds</b>. The if-it-launches value is fitted from the snapshot’s own traded protocols; the odds are the peers’ record. No launch is predicted, and “pre-token” means the snapshot <i>records</i> no token.</div>
+</header>
+<main class="wrap">
+<section id="kpis" class="kpis"></section>
+<section class="panel" id="ledger"></section>
+<section class="panel" id="evidence"></section>
+<section class="panel toolbar" id="toolbar"></section>
+<div id="filterline" class="filterline"></div>
+<div class="layout"><div><table class="board" id="board"></table><div id="boardfoot" class="boardfoot"></div></div>
+<aside class="detail" id="detail"></aside></div>
+<footer class="foot" id="foot"></footer>
 </main>
 <script src="../data.js"></script>
 <script src="app.js"></script>
-</body>
-</html>
+</body></html>
